@@ -112,6 +112,26 @@ export async function deleteApplication(id: string) {
 
 
 
+// Debug action for testing the 10-day scheduler
+export async function timeSkipApplication(id: string) {
+  const app = await prisma.application.findUnique({ where: { id } });
+  if (!app) throw new Error('Application not found');
+  
+  // Set appliedAt to 11 days ago
+  const pastDate = new Date();
+  pastDate.setDate(pastDate.getDate() - 11);
+  
+  await prisma.application.update({
+    where: { id },
+    data: {
+      appliedAt: pastDate,
+      status: 'APPLIED', // Ensure it's in the applied state
+    },
+  });
+
+  revalidatePath('/');
+}
+
 export async function getApplications() {
   return prisma.application.findMany({
     include: {

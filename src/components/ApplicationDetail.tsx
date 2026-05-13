@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { updateStatus, deleteApplication, updateApplication } from '@/app/actions/applications';
+import { updateStatus, deleteApplication, updateApplication, timeSkipApplication } from '@/app/actions/applications';
 import type { Application, ResumeVersion, NudgeDraft } from '@/generated/prisma/browser';
 
 type AppWithRelations = Application & {
@@ -127,6 +127,17 @@ export default function ApplicationDetail({ app, resumes, onClose }: Props) {
   }
 
 
+
+  async function handleTimeSkip() {
+    setLoading(true);
+    try {
+      await timeSkipApplication(app.id);
+      onClose();
+    } catch (err) {
+      console.error(err);
+      alert('Time skip failed');
+    } finally { setLoading(false); }
+  }
 
   const actions = STATUS_ACTIONS[app.status] || [];
 
@@ -263,6 +274,10 @@ export default function ApplicationDetail({ app, resumes, onClose }: Props) {
               <button className="btn btn-danger btn-sm" onClick={handleDelete} disabled={loading}>🗑 Delete</button>
               <button className="btn btn-sm" onClick={() => setEditing(true)}>✏️ Edit</button>
               {app.status !== 'CLOSED' && <button className="btn btn-sm" onClick={() => setShowClose(true)}>📕 Close</button>}
+              
+              <button className="btn btn-sm" onClick={handleTimeSkip} disabled={loading} style={{ borderColor: 'var(--amber)', color: 'var(--amber)' }}>
+                ⏳ Time Skip
+              </button>
 
               {(app.status === 'NUDGE_READY' || app.status === 'APPLIED') && (
                 <button className="btn btn-primary btn-sm" onClick={handleGenerateNudge} disabled={nudgeLoading}>
